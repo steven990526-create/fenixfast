@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> FENIX FAST </title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f8fbff;
+      color: #333;
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .logo {
+      max-width: 140px;
+      height: auto;
+      border-radius: 70px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #256eff;
+    }
+    .tagline {
+      color: #555;
+      font-size: 0.95rem;
+      margin: 4px 0 0 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .menu-item {
+      background: white;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .menu-item:hover {
+      background: #eef5ff;
+      border-color: #256eff;
+      transform: translateY(-2px);
+    }
+    .menu-item.selected {
+      background: #256eff;
+      color: white;
+      border-color: #256eff;
+    }
+
+    .order-item {
+      background: white;
+      padding: 12px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .remove-btn {
+      color: #d9534f;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    button {
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #128C7E;
+    }
+    .whatsapp-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo + Title Side by Side -->
+  <div class="header">
+    <img src="logofenix.png" alt="Logo" class="logo" />
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; color: #e63946; font-weight: 600;">🚀 Fenix Fast Delivery Solutions</h1>
+
+      <p class="tagline">Fast, reliable delivery — straight to your door!</p>
+    </div>
+  </div>
+
+  <!-- Restaurant Selection -->
+  <div class="form-group">
+    <label for="restaurant">📍 Choose Haven</label>
+    <select id="restaurant">
+      <option value="">-- Select Kota Haven --</option>
+      <option value="eatalot">🍔 Eat-A-Lot</option>
+      <option value="kokomancha">🍔 Koko Mancha</option>
+	<option value="pastaPalace">🍔 Mandela</option>
+	<option value="pastaPalace">🍔 Bux Shop</option>
+    </select>
+  </div>
+
+  <!-- Dynamic Menu Display -->
+  <div id="menuContainer" style="display: none;">
+    <label>🍽️ Menu</label>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- Current Order -->
+  <div id="orderList" style="margin: 20px 0; display: none;">
+    <h3>🛒 Your Order</h3>
+    <div id="orderItems"></div>
+  </div>
+
+  <!-- Customer Info -->
+<div id="customerForm" style="display: none;">
+  <div class="form-group">
+    <label for="name">👤 Full Name</label>
+    <input type="text" id="name" placeholder="e.g. Kamogelo Dube" required />
+  </div>
+  <div class="form-group">
+    <label for="phone">📞 WhatsApp Number</label>
+    <input type="tel" id="phone" placeholder="e.g. 0726986322" required />
+  </div>
+  <div class="form-group">
+    <label for="address">🏠 Delivery Address</label>
+    <textarea id="address" rows="3" placeholder="2462 Leseding, near Bux Shop" required></textarea>
+  </div>
+
+  <!-- Tip Option -->
+  <div class="form-group">
+    <label for="tip">💰 Tip (Optional)</label>
+    <select id="tipType">
+      <option value="Driver">Tip Driver</option>
+      <option value="Restaurant">Tip Restaurant</option>
+    </select>
+    <input type="number" id="tip" min="0" value="0" placeholder="e.g. 20" oninput="refreshOrder()">
+  </div>
+
+  <!-- Total Display -->
+  <p><strong>🚚 Delivery Fee: R35</strong></p>
+  <p><strong>💰 Total: R<span id="total">0</span></strong></p>
+
+  <!-- Payment Info -->
+  <div class="form-group">
+    <label>💳 Payment Method</label>
+    <p>Pay via <strong>Cash on Delivery</strong> or <strong>EFT</strong>.</p>
+    <p>If EFT: <strong>Message 072 698 6322 on WhatsApp</strong> to confirm payment.</p>
+  </div>
+
+  <button type="button" onclick="sendToWhatsApp()">💬 Send Order via WhatsApp</button>
+</div>
+
+<script>
+  const menus = {
+    eatalot: [
+      "🍔 Polony, Cheese, Egg, Russian = R35",
+      "🍔 Polony, Cheese, Egg, Vienna, Russian = R45",
+      "🍔 Polony, Cheese, Egg, Vienna, American Russian, Bacon/Patty/Rib = R50",
+      "🍔 Polony, Cheese, Egg, Vienna, American Russian, Patty&Rib, OR Patty&Bacon/Rib&Bacon = R60",
+      "🍔 Polony, Cheese, Egg, Vienna, American Russian, Patty, Rib, Bacon = R75"
+    ],
+    kokomancha: [
+      "🍝 Fettuccine = R60",
+      "🧄 Garlic Bread = R25",
+      "🥗 Caesar Salad = R40",
+      "🍝 Chicken Parm = R70"
+    ],
+    pastaPalace: [
+      "🍝 Margherita = R55",
+      "🍝 Bolognese = R65",
+      "🍝 Alfredo = R70"
+    ]
+  };
+
+  const restaurantSelect = document.getElementById("restaurant");
+  const menuContainer = document.getElementById("menuContainer");
+  const menuGrid = document.getElementById("menuGrid");
+  const orderList = document.getElementById("orderList");
+  const orderItems = document.getElementById("orderItems");
+  const customerForm = document.getElementById("customerForm");
+
+  let order = [];
+
+  restaurantSelect.addEventListener("change", () => {
+    const selected = restaurantSelect.value;
+    menuContainer.style.display = selected ? "block" : "none";
+    orderList.style.display = "none";
+    customerForm.style.display = "none";
+    order = [];
+    orderItems.innerHTML = "";
+
+    if (selected && menus[selected]) {
+      menuGrid.innerHTML = "";
+      menus[selected].forEach(item => {
+        const el = document.createElement("div");
+        el.className = "menu-item";
+        el.textContent = item;
+        el.onclick = () => addItem(item);
+        menuGrid.appendChild(el);
+      });
+    }
+  });
+
+  function addItem(item) {
+    const existing = order.find(i => i.name === item);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      order.push({ name: item, qty: 1, notes: "" });
+    }
+    refreshOrder();
+  }
+
+  function updateNotes(index, value) {
+    order[index].notes = value || "None";
+  }
+
+  function removeItem(index) {
+    order.splice(index, 1);
+    refreshOrder();
+  }
+
+  function refreshOrder() {
+    orderList.style.display = "block";
+    orderItems.innerHTML = "";
+    order.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "order-item";
+      div.innerHTML = `
+        <strong>${item.name}</strong> × ${item.qty}
+        <button class="remove-btn" onclick="removeItem(${index})">×</button>
+        <div style="margin-top: 8px;">
+          <small>📝 Special instructions:</small>
+          <textarea rows="1" style="width:100%; font-size:13px;" 
+                    placeholder="e.g. No onions" 
+                    oninput="updateNotes(${index}, this.value)">${item.notes}</textarea>
+        </div>
+      `;
+      orderItems.appendChild(div);
+    });
+
+    // Calculate total
+    const deliveryFee = 35;
+    const tip = parseFloat(document.getElementById("tip")?.value) || 0;
+    let subtotal = 0;
+    order.forEach(item => {
+      const price = parseFloat(item.name.match(/R(\d+)/)?.[1]) || 0;
+      subtotal += price * item.qty;
+    });
+    const total = subtotal + deliveryFee + tip;
+    document.getElementById("total").textContent = total.toFixed(2);
+
+    customerForm.style.display = order.length > 0 ? "block" : "none";
+  }
+
+  function sendToWhatsApp() {
+    const name = document.getElementById("name").value;
+    const phone = document.getElementById("phone").value;
+    const address = document.getElementById("address").value;
+    const tip = document.getElementById("tip").value;
+    const tipType = document.getElementById("tipType").value;
+
+    if (!name || !phone || !address) {
+      alert("Please fill in all details!");
+      return;
+    }
+
+    const orderNumber = "FF-" + Math.floor(1000 + Math.random() * 9000);
+    let message = `🔥 *NEW ORDER* 🔥\n`;
+    message += `🔖 *Order #:* ${orderNumber}\n`;
+    message += `👤 *Name:* ${name}\n`;
+    message += `📞 *Phone:* ${phone}\n`;
+    message += `📍 *Address:* ${address}\n\n`;
+    message += `📦 *Items:*\n`;
+
+    order.forEach(item => {
+      const notes = item.notes || "None";
+      message += `• ${item.name} ×${item.qty} → _${notes}_\n`;
+    });
+
+    message += `\n💰 *Tip:* R${tip} (${tipType})`;
+    message += `\n🚚 *Delivery Fee:* R35`;
+    message += `\n💸 *Total:* R${((parseFloat(tip) || 0) + 35 + order.reduce((sum, i) => {
+      const price = parseFloat(i.name.match(/R(\d+)/)?.[1]) || 0;
+      return sum + (price * i.qty);
+    }, 0)).toFixed(2)}`;
+    
+    message += `\n\n💳 *Payment:* Cash on Delivery or EFT (confirm via WhatsApp)`;
+    message += `\n📞 *Call/WhatsApp:* 072 698 6322`;
+    message += `\n\n🚀 Thank you! We’ll confirm soon.`;
+
+    const url = `https://wa.me/27726986322?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+
+    alert(`🎉 Thank you, ${name}!\n✅ Order #${orderNumber} sent!\n💬 We’ll confirm on WhatsApp.`);
+  }
+</script>
+  
